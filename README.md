@@ -23,6 +23,8 @@ Every page is listed in `src/routes.tsx`, which also sets its title, description
 | `npm run dev` | Local dev server at http://localhost:5173 |
 | `npm run build` | Type-check, build, and prerender the page into `dist/` |
 | `npm run preview` | Serve `dist/` locally |
+| `npm test` | Check the built site in `dist/` (Client login, the `/site-config.json` CORS rule, noindex on test addresses, site-config matching the portal's copy) |
+| `npm run check` | Build, then `npm test`. Run before every push |
 | `npm run import-content` | Re-import the journal from `content/` (see below) |
 | `npm run og` | Re-render `public/og-image.png` (1200×630) from `handoff/graphics/hero-composition.svg` |
 
@@ -31,8 +33,10 @@ Every page is listed in `src/routes.tsx`, which also sets its title, description
 - `public/site-config.json`: the **single source of truth** for prices, hours, email and policies. The home
   page imports it at build time (the Mentoring price and the contact email), and it's served at
   `/site-config.json` for the customer portal. Edit it, then rebuild.
-- `src/links.ts`: every link target on the page, including the open items (portal URL, discovery-call
-  booking, Journal/service/project routes).
+- `src/links.ts`: every link target on the page, including the portal's address for "Client login"
+  (`portal.madcreative.online`, switched on in P1-11), discovery-call booking and the Journal/service/project
+  routes. If the portal moves, change `clientLogin` and the `/site-config.json` CORS rule in `public/_headers`
+  together; `npm test` fails if they differ.
 - `src/lib/floatingShapes.ts`: hero physics, copied unchanged from the handoff. Wired up in
   `src/components/ShapeStage.tsx`, which scales the shapes to the stage.
 - `src/styles/design-tokens.css`: design tokens, unchanged from the handoff. Responsive sizes are in

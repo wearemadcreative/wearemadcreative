@@ -17,8 +17,9 @@
   "workers_dev": true,
   "preview_urls": true,
   // Wrangler builds the site itself before every deploy, upload or preview, so branch builds don't
-  // depend on the build command set in the Cloudflare dashboard.
-  "build": { "command": "npm run build" },
+  // depend on the build command set in the Cloudflare dashboard. `check` also runs `npm test` on the
+  // built site, so a broken Client login or CORS rule stops the deploy.
+  "build": { "command": "npm run check" },
   // Lets Cloudflare's "wrangler preview" command (used for non-main branches) work.
   "previews": {},
   "assets": {

@@ -12,7 +12,7 @@
 
 /site-config.json
   Cache-Control: public, max-age=300
-  Access-Control-Allow-Origin: https://portal.wearemadcreative.com
+  Access-Control-Allow-Origin: https://portal.madcreative.online
 
 # Test addresses only: keep them out of search results so they don't compete with
 # wearemadcreative.com. These rules match by hostname, so they don't apply on the live domain.
