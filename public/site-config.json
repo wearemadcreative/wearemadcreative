@@ -19,9 +19,9 @@
     "definition": "One change is up to 30 minutes of work. Bigger jobs use more than one change, and the assistant always tells you how many before it starts."
   },
   "plans": [
-    { "id": "starter", "name": "Starter", "priceMonthly": 59, "changesPerMonth": 2, "extras": "Basic site stats" },
-    { "id": "growth", "name": "Growth", "priceMonthly": 119, "changesPerMonth": 6, "extras": "Full stats and monthly insight" },
-    { "id": "pro", "name": "Pro", "priceMonthly": 229, "changesPerMonth": 14, "extras": "Priority turnaround and threat stats" }
+    { "id": "starter", "name": "Starter", "priceMonthly": 59, "changesPerMonth": 2, "extras": "Basic site stats", "stripeLookupKey": "madcreative_starter_monthly_5900" },
+    { "id": "growth", "name": "Growth", "priceMonthly": 119, "changesPerMonth": 6, "extras": "Full stats and monthly insight", "stripeLookupKey": "madcreative_growth_monthly_11900" },
+    { "id": "pro", "name": "Pro", "priceMonthly": 229, "changesPerMonth": 14, "extras": "Priority turnaround and threat stats", "stripeLookupKey": "madcreative_pro_monthly_22900" }
   ],
   "topUp": {
     "pack": { "changes": 4, "price": 150 },
