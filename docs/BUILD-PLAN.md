@@ -2,21 +2,27 @@
 
 **Based on:** `madcreative-operating-manual.md` (last updated 07/12/2026). The manual is the master doc; this plan says how and in what order to build what it describes. If they disagree on *what* the service does, the manual wins. §9 lists the places where what's been built so far already differs from the manual, so the manual can be updated.
 
-**Written:** 07/12/2026 · **Owner:** Andrew
+**Written:** 07/12/2026 · **Updated:** 18/12/2026 · **Owner:** Andrew
 
 ---
 
-## 1. Where we are now
+## 1. Where we are now (18/12/2026)
 
-| Done | Notes |
+**Phases 0 and 1 are built.** What's left before Phase 1 is finished is getting three pilot customers onto it (§11).
+
+| Built | Where it stands |
 |---|---|
-| Marketing site (this repo) | React + Vite, every page prerendered to static HTML. Home, About, Journal (35 pages incl. articles and projects), Privacy. Real imagery imported from wearemadcreative.com. Accessibility (axe) clean; Lighthouse 96–100 |
-| `site-config.json` | Already in `public/`, matching manual §4. The site reads it at build time and serves it at `/site-config.json`, with CORS allowed for `portal.wearemadcreative.com` |
-| Hosting | Cloudflare **Workers with static assets** (not Pages), deployed by Workers Builds from GitHub `main` |
-| Test domain | `madcreative.online` (DNS now on Cloudflare), `noindex` on the test addresses. `wearemadcreative.com` is still the old site on 20i |
-| "Client login" | In the header, greyed out until the portal is live (`links.clientLoginEnabled`) |
+| Marketing site (this repo) | React + Vite, prerendered. Live on the test domain `madcreative.online` (`noindex`); `wearemadcreative.com` is still the old site on 20i until P0-2. "Client login" links to the portal on every page (P1-11). Has its own tests, run before each deploy |
+| Client portal (`madcreative-platform`) | Live at `portal.madcreative.online`: sign-in by email link or passkey, Dashboard, Requests and chat, Preview and approve, Billing, Settings, and the admin view. Data processing agreement accepted in the portal before use. Audit log of approvals, deploys, payments, sign-ins and passkey changes |
+| Email intake | `requests@in.madcreative.online`: emails from known people become requests in the same thread as chat |
+| Agents | Assistant (Intake and planner) drafts replies and plans; the Builder makes content changes on a branch; QA screenshots and scores them; Comms drafts messages. **Andrew checks and sends every draft and preview** |
+| Publishing | Approving a preview merges and deploys by plain code (no agent), then posts a release note |
+| Stats | Uptime and HTTPS every 5 minutes; nightly Web Analytics pull; model cost per request and per customer |
+| Payments | Stripe in **test mode**: Checkout, customer portal, webhooks; the allowance follows the billing period once paying. First test subscription made 18/12/2026. VAT off until registered |
+| Customer-site template | `madcreative-site-template`, with the sample Harbour Street Bakery site and branch previews on `workers.dev` |
+| Tests | About 300 unit tests and 60 browser tests (desktop and phone, with axe accessibility checks) run before every push; a live check after each deploy; a speed check on the production build |
 
-Nothing of the portal, the agents, Stripe or the customer-site template exists yet.
+The test customer is "madcreative Test Bakery", paying monthly on Growth in Stripe test mode.
 
 ## 2. Decisions
 
@@ -74,7 +80,7 @@ Three pilot customers. **Andrew approves every change before the customer sees i
 - **Speed:** the Dashboard is ready in about 1.5 s on "slow 4G" with a 4× slower CPU, on the production build (`npm run e2e:perf`).
 - **OWASP Top 10:** an independent review found 10 issues; 9 are fixed with tests (see the madcreative-platform README, "Launch checks"). Open:
   - Agent-made changes are still built and tested in the same workflow job that later holds the customer-repo write token and the callback secret. The Builder can now only write data files, and the guard refuses tests and code, so nothing it writes should run. Splitting the job is the full fix, but it needs a paid Builder run to verify.
-  - Sign-ins and passkey changes aren't audited yet.
+  - ~~Sign-ins and passkey changes aren't audited yet.~~ Done 18/12/2026: every customer sign-in (method and IP address) and every passkey added, renamed or removed is in the audit log. Staff ones go to the Worker's logs, as the audit log is per customer.
   - Question for Andrew: should a team member who can't approve be able to "Request changes" on a preview? They can today, and it starts a new Builder run.
 
 P1-1 built 17/12/2026: **monthly payments through Stripe** (test mode). The account owner chooses **Set up monthly payments** on Billing, pays on Stripe Checkout and comes back to a confirmation; **Manage payments and invoices** then opens Stripe's customer portal (card, invoices, cancelling). Both need a recent sign-in and aren't available in a support session; staff send owners to `/billing`. While paying, the plan follows Stripe (staff can't change it by hand in the admin view), the allowance runs over the **billing period** instead of the calendar month, and Billing shows the next payment, a failed payment or the end date. Customers not on Stripe carry on as before (D9). Stripe's webhooks are signature-checked and applied once, and admins are emailed about failed payments and ended subscriptions. Prices are found by a lookup key per plan in `site-config.json` (`npm run stripe:setup` creates them). VAT is off (`STRIPE_TAX`) until madcreative registers. Tests never call Stripe. Before taking payments: create the prices, the webhook endpoint and the customer-portal settings in Stripe, and store the two secrets (steps in the madcreative-platform README, "Monthly payments through Stripe").
@@ -134,7 +140,7 @@ Exit: a new customer goes live without Andrew's involvement.
 
 - **Tenant isolation:** every query goes through the tenant-scoped helper (P0-5); a test suite tries cross-tenant access on each API route.
 - **Agent safety:** emails, chat and uploads are untrusted; agents never hold Stripe write access, merge rights or deploy rights; every agent action goes in `audit_log`.
-- **Testing (Andrew, 07/12/2026):** every portal function and action is covered by automated tests Claude runs itself before calling anything done. Browser tests (`npm run e2e` in `madcreative-platform`, Playwright plus axe) drive the real portal at desktop and phone widths as each role, through the real email sign-in; API and rules tests run in Vitest; `npm run e2e:live` checks the live portal after each deploy; CI runs both on every push. A page or flow isn't done until its browser test is written. Also: unit tests for billing and usage maths; Stripe webhooks tested with the Stripe CLI; a fixed set of sample requests replayed against the agents before each prompt change.
+- **Testing (Andrew, 07/12/2026):** every portal function and action is covered by automated tests Claude runs itself before calling anything done. Browser tests (`npm run e2e` in `madcreative-platform`, Playwright plus axe) drive the real portal at desktop and phone widths as each role, through the real email sign-in; API and rules tests run in Vitest; `npm run e2e:live` checks the live portal after each deploy; CI runs both on every push. A page or flow isn't done until its browser test is written. Also: unit tests for billing and usage maths; Stripe webhooks tested with locally signed events (never calling Stripe), and the browser tests use a stand-in for Stripe (`STRIPE_MODE=fake`); a fixed set of sample requests replayed against the agents before each prompt change.
 - **Config:** prices, allowances and policy wording only ever come from `site-config.json`. A test fails if a price appears hard-coded in a screen.
 - **UK English**, DD/MM/YYYY, GBP including VAT; no phone number anywhere.
 
@@ -159,9 +165,19 @@ Exit: a new customer goes live without Andrew's involvement.
 | Customer domains not on our Cloudflare account | Request, bandwidth and threat stats only work for zones we hold (manual §6); onboarding offers to move DNS, otherwise those stats are hidden |
 | Timeline | Estimates assume one developer working with Claude Code; each phase ends with its exit criteria, not a date |
 
-## 11. Next steps
+## 11. Next steps (18/12/2026)
 
-1. Do P0-1 and P0-3 in the Cloudflare and GitHub dashboards: automatic builds, then preview URLs (switch `workers.dev` back on).
-2. Create `madcreative-platform` with D1, Queues and R2, deployed to `portal.madcreative.online` (P0-4).
-3. Update the operating manual with the decisions in §2 and the differences in §9.
-4. P0-2 (moving `wearemadcreative.com` DNS) can happen any time before the marketing site launches.
+**To finish Phase 1 (exit: 3 pilots using the portal weekly):**
+
+1. **Andrew:** review the data processing agreement's wording (or have a solicitor do it). Owners accept it before using the portal.
+2. **Andrew:** decide whether a team member who can't approve may still "Request changes" on a preview (each one starts a paid Builder run).
+3. Split the workflow job so agent-made changes are checked without the publish token nearby. Needs one paid Builder run to confirm.
+4. Set up the three pilots in the admin view: the customer and their people, a site repo from the template, and each site's Web Analytics site tag.
+5. When pilots start paying: switch Stripe to live mode (`npm run stripe:setup -- --live`, the live webhook endpoint and customer-portal settings, then the two secrets). Until then, test mode.
+6. **Renew the Anthropic API keys before 08/01/2027.**
+
+**Any time before the marketing site launches:** P0-2 (move `wearemadcreative.com` DNS to Cloudflare); then the site moves to `wearemadcreative.com` and, later, the portal to `portal.wearemadcreative.com` (D3).
+
+**Also:** update the operating manual with the decisions in §2 and the differences in §9.
+
+**Then Phase 2 (§6),** starting with P2-1 (chat as the main channel) and P2-2 (plan limits, top-ups and pay-as-you-go through Stripe).
